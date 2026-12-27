@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [oralis, oralis-nav, copy, copy-nav, vocomeagain, caseworker, eazydesc, spellify]
+        app: [oralis, copy, vocomeagain, caseworker, eazydesc, spellify]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -25,10 +25,11 @@ jobs:
           base=https://github.com/lisan-hasnain-786; mkdir -p app
           dmg() { curl -sSLf -o /tmp/a.dmg "$base/$1"; hdiutil attach /tmp/a.dmg -nobrowse -readonly -mountpoint /tmp/m >/dev/null; ditto /tmp/m/*.app "app/$(basename /tmp/m/*.app)"; }
           case "${{ matrix.app }}" in
-            oralis*) dmg Oralis/releases/download/v4.4/Oralis-4.4.dmg;;
+            oralis) git clone -q --depth 1 -b reread-and-keyboard $base/Oralis src; cd src; brew install -q xcodegen; cp Secrets.xcconfig.example Secrets.xcconfig; xcodegen generate; xcodebuild build -project Oralis.xcodeproj -scheme Oralis -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto src/build/Build/Products/Release/Oralis.app app/Oralis.app;;
             vocomeagain) dmg VOComeAgain/releases/download/v1.2/VOComeAgain.dmg;;
-            caseworker) dmg CaseWorker/releases/download/v1.1/CaseWorker.dmg;;
-            copy*) git clone -q --depth 1 $base/copy-plus-plus src; cd src; xcodebuild build -project CopyPlusPlus.xcodeproj -scheme "copy++" -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "src/build/Release/copy++.app" "app/copy++.app";;
+            caseworker) git clone -q --depth 1 -b tab-to-every-control $base/CaseWorker src; cd src; xcodebuild build -project CaseWorker.xcodeproj -scheme CaseWorker -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "$(find src -name '*.app' -path '*Release*' | head -1)" app/CaseWorker.app;;
+            copy) git clone -q --depth 1 -b tab-to-every-control $base/copy-plus-plus src; cd src; xcodebuild build -project CopyPlusPlus.xcodeproj -scheme "copy++" -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "src/build/Release/copy++.app" "app/copy++.app";;
+            eazydesc) git clone -q --depth 1 -b arrow-key-reading $base/eazydesc src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/EazyDesc.app app/EazyDesc.app;;
             *) git clone -q --depth 1 $base/${{ matrix.app }} src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/*.app "app/$(basename src/mac/dist/*.app)";;
           esac; ls app
       - name: Turn on VoiceOver
