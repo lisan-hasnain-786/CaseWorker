@@ -101,6 +101,9 @@ elif which.startswith("caseworker"):
     openapp(A,8)
     step("Command-N", key("n","command"), 4); front(); step("title", key("Bus pass"), 1.5); tabs(3,"New case, Tab"); step("down arrow opens", key(DOWN), 2); step("down", key(DOWN), 2); step("Return chooses", key(RET), 2.5); tabs(3,"New case, Tab again"); step("Return creates", key(RET), 4); front(); [step("Shift-Tab from the title", key(TAB,"shift"), 2) for _ in range(3)]; [step("Tab back", key(TAB), 2) for _ in range(3)]
     tabs(34,"Case, Tab"); 
+    step("Shift-Tab to a step", key(TAB,"shift"), 2)
+    for _ in range(26): step("Shift-Tab", key(TAB,"shift"), 1.4)
+    tabs(4,"to a step, Tab"); step("Delete the step", key(DEL), 3); step("next step", key(TAB), 2)
     step("Command-L history", key("l","command"), 4); front(); tabs(11,"History panel, Tab"); step("escape", key(ESC), 3); front()
     step("Command-R read whole case", key("r","command"), 4); front(); step("down", key(DOWN), 2); tabs(4,"Page, Tab"); step("escape", key(ESC), 3); front()
     rights(12)
