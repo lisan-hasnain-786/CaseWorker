@@ -25,8 +25,8 @@ struct NewCaseView: View {
             if needsTitle { Text("Type a title first. For example, Bus pass renewal.") }
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Create Case", action: create).keyboardShortcut(.defaultAction)
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).keyReachable { dismiss() }
+                Button("Create Case", action: create).keyboardShortcut(.defaultAction).keyReachable(create)
             }
         }
         .padding(20)
@@ -90,8 +90,8 @@ struct EntryView: View {
             DatePicker("When", selection: $date).datePickerStyle(.field)
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Add", action: add).keyboardShortcut(.defaultAction)
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction).keyReachable { dismiss() }
+                Button("Add", action: add).keyboardShortcut(.defaultAction).keyReachable(add)
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
@@ -142,7 +142,7 @@ struct TextPanel: View {
                     store.save((page ?? Page(title: title, text: text)).html, named: title, as: .html)
                 }
                 Spacer()
-                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction).keyReachable { dismiss() }
             }
         }
         .padding(20)

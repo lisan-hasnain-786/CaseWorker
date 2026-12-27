@@ -12,6 +12,11 @@ struct Case: Codable, Identifiable, Equatable {
     var history: [Entry] = []
     var forms: [CaseForm] = []
 
+    /// Every list and heading needs words to read, also while the title is empty.
+    var shownTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Untitled case" : title
+    }
+
     var barriers: [Entry] { history.filter { $0.kind == .barrier } }
 
     var nextStep: String? { steps.first { !$0.isDone }?.text }

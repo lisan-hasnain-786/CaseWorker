@@ -48,7 +48,7 @@ struct MainView: View {
             Section(title) {
                 ForEach(items) { item in
                     VStack(alignment: .leading) {
-                        Text(item.title)
+                        Text(item.shownTitle)
                         if !item.isClosed, let due = item.deadlineText() {
                             Text(due).font(.callout).foregroundStyle(.secondary)
                         }
@@ -74,7 +74,7 @@ struct CaseView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Text(item.title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                Text(item.shownTitle).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 Text(item.isClosed ? "This case is closed." : item.nextStep.map { "Next: \($0)" } ?? "All steps are done.")
 
                 Heading("About")
@@ -119,7 +119,7 @@ struct CaseView: View {
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .confirmationDialog("Delete “\(item.title)”?", isPresented: $confirmDelete) {
+        .confirmationDialog("Delete “\(item.shownTitle)”?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { store.deleteCurrent() }
             Button("Cancel", role: .cancel) {}
         } message: {

@@ -34,11 +34,12 @@ struct QuestionsView: View {
             }
             Spacer()
             HStack {
-                Button("Previous") { move(-1) }.keyboardShortcut("[").disabled(index == 0 || question == nil)
+                Button("Previous") { move(-1) }.keyboardShortcut("[").keyReachable { move(-1) }.disabled(index == 0 || question == nil)
                 Spacer()
-                Button("Save and Close") { keep(); dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Save and Close") { keep(); dismiss() }.keyboardShortcut(.cancelAction).keyReachable { keep(); dismiss() }
                 Button(index == questions.count - 1 ? "Finish" : "Next") { move(1) }
                     .keyboardShortcut(.defaultAction)
+                    .keyReachable { move(1) }
                     .disabled(question == nil)
             }
         }
