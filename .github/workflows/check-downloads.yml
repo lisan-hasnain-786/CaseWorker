@@ -30,5 +30,6 @@ jobs:
             pkill -x "$exe" || true
             echo "RESULT $file version=$v signature=$sig archs=$(lipo -archs "$a/Contents/MacOS/$exe") $up"
           done <<'LIST'
-          CaseWorker.dmg CaseWorker/releases/download/v1.1/CaseWorker.dmg
+          VOComeAgain.dmg VOComeAgain/releases/download/v1.2/VOComeAgain.dmg
+          Oralis.dmg Oralis/releases/download/v4.4/Oralis-4.4.dmg
           LIST
