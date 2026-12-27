@@ -1,0 +1,34 @@
+name: Check downloads
+on:
+  push:
+    branches: [check-downloads]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download each public file and open it
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://github.com/lisan-hasnain-786
+          while read -r file url; do
+            echo "=== $file"
+            curl -sSLf -o "$file" "$base/$url" || { echo "RESULT $file DOWNLOAD FAILED"; continue; }
+            rm -rf app; mkdir app
+            case "$file" in
+              *.dmg) hdiutil attach "$file" -nobrowse -readonly -mountpoint /tmp/m >/dev/null; ditto /tmp/m/*.app "app/$(basename /tmp/m/*.app)"; hdiutil detach /tmp/m >/dev/null;;
+              *) ditto -x -k "$file" app;;
+            esac
+            a="$(ls -d app/*.app)"; p="$a/Contents/Info.plist"
+            exe="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$p")"
+            v="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$p")"
+            codesign --verify --deep --strict "$a" && sig=ok || sig=BAD
+            open -n "$a"; sleep 12
+            pgrep -x "$exe" >/dev/null && up=opened || up="DID NOT OPEN"
+            pkill -x "$exe" || true
+            echo "RESULT $file version=$v signature=$sig archs=$(lipo -archs "$a/Contents/MacOS/$exe") $up"
+          done <<'LIST'
+          CaseWorker.dmg CaseWorker/releases/download/v1.1/CaseWorker.dmg
+          LIST
