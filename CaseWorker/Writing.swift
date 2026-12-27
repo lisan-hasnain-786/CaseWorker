@@ -12,7 +12,7 @@ enum Writing {
         if let deadline = item.deadline { about.append("Deadline: \(day(deadline)). \(item.deadlineText() ?? "")") }
         let history = item.history.sorted { $0.date > $1.date }
             .map { "\(day($0.date)), \($0.kind.name): \($0.text)" }
-        return Page(title: item.title, blocks: (about.isEmpty ? [] : [.list(about)]) + [
+        return Page(title: item.shownTitle, blocks: (about.isEmpty ? [] : [.list(about)]) + [
             .heading("Steps"),
             item.steps.isEmpty ? .paragraph("None") : .list(item.steps.map { ($0.isDone ? "Done: " : "To do: ") + $0.text }),
             .heading("Forms"), item.forms.isEmpty ? .paragraph("None") : .list(item.forms.map(\.name)),
@@ -36,7 +36,7 @@ enum Writing {
         lines.append("Subject: Accessibility barriers" + (item.reference.isEmpty ? "" : ", reference \(item.reference)"))
         lines += ["", "To whom it may concern,", ""]
         lines.append("I am blind or have low vision and use assistive technology. I have been trying to complete this with you: "
-                     + (item.goal.isEmpty ? item.title : item.goal) + ".")
+                     + (item.goal.isEmpty ? item.shownTitle : item.goal) + ".")
         lines += ["", "These barriers stopped me or slowed me down:", ""]
         lines += barriers.isEmpty ? ["- [Describe what happened]"] : barriers
         lines += ["", "Please:", "", "- give me an accessible way to complete this",

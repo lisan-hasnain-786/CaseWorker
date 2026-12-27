@@ -67,6 +67,33 @@ final class FormTests: XCTestCase {
             .map(\.buttonWidgetStateString), ["Email"])
     }
 
+    func testAnswersOverSeveralLinesGoIn() throws {
+        let page = PDFPage()
+        let box = field("notes", .text, y: 600, label: "Notes")
+        box.isMultiline = true
+        page.addAnnotation(box)
+        let document = PDFDocument()
+        document.insert(page, at: 0)
+        let url = folder.appendingPathComponent("notes.pdf")
+        XCTAssertTrue(document.write(to: url))
+        let copy = folder.appendingPathComponent("notes filled.pdf")
+        try PDFForm(url: url).fill(["notes": "First line\nSecond line"], to: copy)
+        let saved = try XCTUnwrap(PDFDocument(url: copy)?.page(at: 0)?.annotations.first?.widgetStringValue)
+        XCTAssertEqual(PDFForm.lines(saved), "First line\nSecond line")
+    }
+
+    func testOnlyTheNewestDeadlineSetsReminders() {
+        let item = UUID()
+        let first = Reminders.begin(item), second = Reminders.begin(item)
+        XCTAssertFalse(Reminders.isNewest(first, for: item))
+        XCTAssertTrue(Reminders.isNewest(second, for: item))
+    }
+
+    func testACaseWithoutATitleStillHasAName() {
+        XCTAssertEqual(Case(title: "  ").shownTitle, "Untitled case")
+        XCTAssertEqual(Case(title: "Bus pass").shownTitle, "Bus pass")
+    }
+
     func testPDFWithoutFieldsIsRefused() {
         let document = PDFDocument()
         document.insert(PDFPage(), at: 0)

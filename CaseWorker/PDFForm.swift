@@ -158,13 +158,20 @@ struct PDFForm {
         guard lost.isEmpty else { throw FormError.notFilled(lost) }
     }
 
+    static func lines(_ text: String) -> String {
+        text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+    }
+
     private func missing(_ answers: [String: String], in saved: URL) throws -> [String] {
         let fields = Self.fields(try Self.open(saved)).map { $0.field }
         return questions.filter { question in
             guard let answer = answers[question.id], !answer.isEmpty else { return false }
             let mine = fields.filter { $0.fieldName == question.id }
             guard let first = mine.first else { return true }
-            if first.widgetFieldType != .button { return first.widgetStringValue != answer }
+            if first.widgetFieldType != .button { 
+                // PDFs may hold line breaks as carriage returns. The answer is still all there.
+                return Self.lines(first.widgetStringValue ?? "") != Self.lines(answer)
+            }
             let on = mine.filter { $0.buttonWidgetState == .onState }
             if question.kind == .check { return on.isEmpty == (answer == "Yes") }
             return !on.contains { $0.buttonWidgetStateString == answer }

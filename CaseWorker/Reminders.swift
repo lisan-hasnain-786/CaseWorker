@@ -16,7 +16,21 @@ enum Reminders {
 
     private static func identifiers(_ item: Case) -> [String] { daysBefore.map { "\(item.id) \($0)" } }
 
+    /// The newest request for each case. The permission question can stay open while the
+    /// deadline is changed or removed, and only the last choice may set reminders.
+    private static let lock = NSLock()
+    private nonisolated(unsafe) static var newest: [UUID: UUID] = [:]
+
+    static func begin(_ id: UUID) -> UUID {
+        let request = UUID()
+        lock.withLock { newest[id] = request }
+        return request
+    }
+
+    static func isNewest(_ request: UUID, for id: UUID) -> Bool { lock.withLock { newest[id] == request } }
+
     static func cancel(_ item: Case) {
+        _ = begin(item.id)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers(item))
     }
 
@@ -24,12 +38,13 @@ enum Reminders {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         cancel(item)
         guard let deadline = item.deadline, !item.isClosed else { return }
+        let request = begin(item.id)
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { allowed, _ in
-            guard allowed else { return }
+            guard allowed, isNewest(request, for: item.id) else { return }
             for (days, date) in dates(for: deadline) {
                 let content = UNMutableNotificationContent()
-                content.title = item.title
+                content.title = item.shownTitle
                 content.body = days == 0 ? "The deadline is today." : days == 1 ? "The deadline is tomorrow."
                     : "The deadline is in \(days) days."
                 content.sound = .default
