@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 setvbuf(stdout, nil, _IONBF, 0)
-let full = CommandLine.arguments[1].hasSuffix("-fka")
-let mode = CommandLine.arguments[1].replacingOccurrences(of: "-fka", with: "")
+let full = ProcessInfo.processInfo.environment["MODE"]!.hasSuffix("-fka")
+let mode = ProcessInfo.processInfo.environment["MODE"]!.replacingOccurrences(of: "-fka", with: "")
 if full {
     let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
     let sel = #selector(getter: NSApplication.isFullKeyboardAccessEnabled)
