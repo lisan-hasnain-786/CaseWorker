@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [tabs]
+        app: [caseworker, copy, oralis, spellify]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5

@@ -67,8 +67,10 @@ if which in ("oralis","oralis-nav"):
     for i in range(3): step(f"conversation down {i+1}", key(DOWN), 2)
     step("conversation, Tab", key(TAB), 2); front()
     step("Command-comma, settings", key(",","command"), 4); front()
-    tabs(8,"Settings, Tab")
-    rights(14,"Settings, VO right")
+    tabs(3,"Settings, Tab")
+    osa('tell application "System Events" to tell process "Oralis" to select row 2 of outline 1 of scroll area 1 of group 1 of splitter group 1 of group 1 of window 1')
+    step("choose Voice", key(DOWN), 3); front(); tabs(46,"Voice settings, Tab")
+    step("Shift-Tab", key(TAB,"shift"), 2)
 elif which in ("copy","copy-nav"):
     if which.endswith("nav"): sh("defaults write com.example.copyplusplus AppleKeyboardUIMode -int 2")
     openapp(A,6)
@@ -80,7 +82,7 @@ elif which in ("copy","copy-nav"):
     step("Command-F", key("f","command"), 2); step("clear search", key("a","command"), 1); step("delete search text", key(DEL), 3)
     tabs(7,"History, Tab")
     step("Command-comma", key(",","command"), 4); front()
-    tabs(13,"Settings, Tab")
+    tabs(14,"Settings, Tab")
     step("escape", key(ESC), 3); front(); step("escape", key(ESC), 3); front()
     step("Control-Shift-V", key("v","control shift"), 3); step("Return copies", key(RET), 3); sh("pbpaste"); front()
 elif which=="vocomeagain":
@@ -95,14 +97,14 @@ elif which=="vocomeagain":
     step("Command-comma", key(",","command"), 4); front(); tabs(5,"Settings, Tab")
     step("Command-W", key("w","command"), 3); front(); step("Command-W", key("w","command"), 3); front()
 elif which.startswith("caseworker"):
-    if which.endswith("nav"): sh("defaults write com.lisanhasnain.caseworker AppleKeyboardUIMode -int 2")
+    pass
     openapp(A,8)
-    step("Command-N", key("n","command"), 4); front(); step("title", key("Bus pass"), 1.5); tabs(7,"New case, Tab"); step("Return creates", key(RET), 4); front()
+    step("Command-N", key("n","command"), 4); front(); step("title", key("Bus pass"), 1.5); tabs(3,"New case, Tab"); step("down arrow opens", key(DOWN), 2); step("down", key(DOWN), 2); step("Return chooses", key(RET), 2.5); tabs(3,"New case, Tab again"); step("Return creates", key(RET), 4); front()
     tabs(34,"Case, Tab"); 
     step("Command-L history", key("l","command"), 4); front(); tabs(11,"History panel, Tab"); step("escape", key(ESC), 3); front()
     step("Command-R read whole case", key("r","command"), 4); front(); step("down", key(DOWN), 2); tabs(4,"Page, Tab"); step("escape", key(ESC), 3); front()
     rights(12)
-    step("Command-comma my details", key(",","command"), 4); front(); tabs(6,"Details, Tab")
+    step("Command-comma my details", key(",","command"), 4); front(); tabs(10,"Details, Tab")
 elif which=="eazydesc":
     openapp(A,8)
     step("escape anything at launch", key(ESC), 3); front()
