@@ -26,6 +26,9 @@ final class CaseStore: ObservableObject {
     @Published var selection: UUID?
     @Published var panel: Panel?
     @Published var problem: String?
+    /// Set while the New Case panel closes, then moves the keyboard to the new case's title.
+    @Published var justCreated = false
+    @Published var focusTitle = false
     /// Sensitive answers, by form. Gone when the app quits.
     private var privateAnswers: [UUID: [String: String]] = [:]
 

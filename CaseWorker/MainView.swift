@@ -23,7 +23,10 @@ struct MainView: View {
             }
         }
         .frame(minWidth: 760, minHeight: 520)
-        .sheet(item: $store.panel) { panel in
+        .sheet(item: $store.panel, onDismiss: {
+            // A new case opens with the keyboard on its title.
+            if store.justCreated { store.justCreated = false; store.focusTitle = true }
+        }) { panel in
             Group {
                 switch panel {
                 case .newCase: NewCaseView()
@@ -66,19 +69,20 @@ struct CaseView: View {
     let item: Case
     @State private var newStep = ""
     @State private var confirmDelete = false
+    @FocusState private var isTitleFocused: Bool
 
     private func text(_ path: WritableKeyPath<Case, String>) -> Binding<String> {
         Binding(get: { item[keyPath: path] }, set: { new in store.update(item.id) { $0[keyPath: path] = new } })
     }
 
     var body: some View {
-        ScrollView {
+        FocusScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 Text(item.shownTitle).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 Text(item.isClosed ? "This case is closed." : item.nextStep.map { "Next: \($0)" } ?? "All steps are done.")
 
                 Heading("About")
-                field("Title", \.title)
+                field("Title", \.title, focus: $isTitleFocused)
                 field("Goal", \.goal)
                 field("Organization", \.organization)
                 field("Reference number", \.reference)
@@ -87,7 +91,7 @@ struct CaseView: View {
                 Heading("Steps")
                 ForEach(item.steps) { step in stepRow(step) }
                 HStack {
-                    TextField("New step", text: $newStep).accessibilityLabel("New step").onSubmit(addStep)
+                    TextField("New step", text: $newStep).accessibilityLabel("New step").onSubmit(addStep).followsFocus()
                     ActionButton("Add Step", action: addStep).disabled(newStep.isEmpty)
                 }
 
@@ -119,6 +123,9 @@ struct CaseView: View {
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .onChange(of: store.focusTitle) { _, focus in
+            if focus { store.focusTitle = false; isTitleFocused = true }
+        }
         .confirmationDialog("Delete “\(item.shownTitle)”?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { store.deleteCurrent() }
             Button("Cancel", role: .cancel) {}
@@ -127,10 +134,11 @@ struct CaseView: View {
         }
     }
 
-    private func field(_ label: String, _ path: WritableKeyPath<Case, String>) -> some View {
+    private func field(_ label: String, _ path: WritableKeyPath<Case, String>, focus: FocusState<Bool>.Binding? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label).accessibilityHidden(true)
-            TextField("", text: text(path)).textFieldStyle(.roundedBorder).accessibilityLabel(label)
+            let box = TextField("", text: text(path)).textFieldStyle(.roundedBorder).accessibilityLabel(label)
+            if let focus { box.focused(focus).followsFocus() } else { box.followsFocus() }
         }
     }
 
@@ -143,6 +151,7 @@ struct CaseView: View {
             DatePicker("Deadline", selection: Binding(get: { date }, set: { store.setDeadline($0) }),
                        displayedComponents: .date)
                 .datePickerStyle(.field)
+                .followsFocus()
             Text((item.deadlineText() ?? "") + ". You are reminded a week before, a day before and on the day.")
         }
     }

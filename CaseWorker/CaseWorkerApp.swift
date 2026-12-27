@@ -4,8 +4,6 @@ import SwiftUI
 struct CaseWorkerApp: App {
     @StateObject private var store = CaseStore()
 
-    init() { KeyboardNavigation.turnOn() }
-
     var body: some Scene {
         Window("Case Worker", id: "main") {
             MainView().environmentObject(store)
@@ -38,16 +36,5 @@ struct CaseCommands: Commands {
             }
             .disabled(store.current == nil || store.panel != nil)
         }
-    }
-}
-
-/// macOS leaves buttons, menus, switches, sliders and date fields out of the Tab order until
-/// "Keyboard navigation" is switched on in System Settings. This turns it on inside this app
-/// only, for as long as it runs. Nothing is saved.
-enum KeyboardNavigation {
-    static func turnOn(_ defaults: UserDefaults = .standard) {
-        var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
-        arguments["AppleKeyboardUIMode"] = 2
-        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
     }
 }
