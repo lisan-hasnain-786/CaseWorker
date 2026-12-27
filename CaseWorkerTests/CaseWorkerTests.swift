@@ -245,4 +245,12 @@ final class WordingTests: XCTestCase {
         XCTAssertEqual(PDFForm.tidy("form1.page1.First_Name[0]"), "First Name")
         XCTAssertEqual(PDFForm.tidy("dateOfBirth"), "date Of Birth")
     }
+
+    /// Pickers, sliders and date fields are only in the Tab order when this is on.
+    @MainActor
+    func testEveryControlIsInTheTabOrder() {
+        KeyboardNavigation.turnOn()
+        XCTAssertEqual(UserDefaults.standard.integer(forKey: "AppleKeyboardUIMode"), 2)
+        XCTAssertTrue(NSApplication.shared.isFullKeyboardAccessEnabled)
+    }
 }
