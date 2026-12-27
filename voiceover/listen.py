@@ -94,11 +94,12 @@ elif which=="vocomeagain":
     step("escape", key(ESC), 2); step("top", key(UP,"command"), 2)
     step("Command-comma", key(",","command"), 4); front(); tabs(5,"Settings, Tab")
     step("Command-W", key("w","command"), 3); front(); step("Command-W", key("w","command"), 3); front()
-elif which=="caseworker":
+elif which.startswith("caseworker"):
+    if which.endswith("nav"): sh("defaults write com.lisanhasnain.caseworker AppleKeyboardUIMode -int 2")
     openapp(A,8)
-    step("Command-N", key("n","command"), 4); front(); step("title", key("Bus pass"), 1.5); tabs(5,"New case, Tab"); step("Return creates", key(RET), 4); front()
-    tabs(16,"Case, Tab"); 
-    step("Command-L history", key("l","command"), 4); front(); tabs(5,"History panel, Tab"); step("escape", key(ESC), 3); front()
+    step("Command-N", key("n","command"), 4); front(); step("title", key("Bus pass"), 1.5); tabs(7,"New case, Tab"); step("Return creates", key(RET), 4); front()
+    tabs(34,"Case, Tab"); 
+    step("Command-L history", key("l","command"), 4); front(); tabs(11,"History panel, Tab"); step("escape", key(ESC), 3); front()
     step("Command-R read whole case", key("r","command"), 4); front(); step("down", key(DOWN), 2); tabs(4,"Page, Tab"); step("escape", key(ESC), 3); front()
     rights(12)
     step("Command-comma my details", key(",","command"), 4); front(); tabs(6,"Details, Tab")
