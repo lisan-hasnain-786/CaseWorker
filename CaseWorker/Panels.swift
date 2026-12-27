@@ -17,9 +17,9 @@ struct NewCaseView: View {
                 TextField("Title", text: $title).focused($isFocused)
                 TextField("What do you want to happen?", text: $goal)
                 TextField("Who is it with?", text: $organization)
-                Picker("Type", selection: $type) { ForEach(CaseType.allCases) { Text($0.rawValue).tag($0) } }
-                    .pickerStyle(.radioGroup)
-                    .arrowReachable(CaseType.allCases, selection: $type) { $0.rawValue }
+                LabeledContent("Type") {
+                    KeyPopUp("Type", selection: $type, items: CaseType.allCases.map { ($0, $0.rawValue) }).fixedSize()
+                }
             }
             Text("The type only gives you a starting list of steps.").foregroundStyle(.secondary)
             if needsTitle { Text("Type a title first. For example, Bus pass renewal.") }
@@ -44,26 +44,9 @@ struct NewCaseView: View {
         }
         store.add(Case(title: title.trimmingCharacters(in: .whitespaces), goal: goal,
                        organization: organization, steps: type.steps))
+        store.justCreated = true
         dismiss()
         Announcer.say("Case created")
-    }
-}
-
-extension View {
-    /// Lets Tab reach a group of radio buttons, and the arrow keys change it.
-    func arrowReachable<T: Equatable>(_ all: [T], selection: Binding<T>, name: @escaping (T) -> String) -> some View {
-        focusable(!NSApp.isFullKeyboardAccessEnabled).onMoveCommand { direction in
-            let index = all.firstIndex(of: selection.wrappedValue)
-            let next: Int
-            switch direction {
-            case .down, .right: next = (index ?? -1) + 1
-            case .up, .left: next = (index ?? all.count) - 1
-            @unknown default: return
-            }
-            guard all.indices.contains(next) else { return }
-            selection.wrappedValue = all[next]
-            Announcer.say(name(all[next]) + ", selected")
-        }
     }
 }
 
@@ -84,9 +67,9 @@ struct EntryView: View {
                 .textFieldStyle(.roundedBorder)
                 .focused($isFocused)
                 .accessibilityLabel(kind == .barrier ? "What stopped you or slowed you down?" : "What happened?")
-            Picker("Type", selection: $kind) { ForEach(Entry.Kind.allCases) { Text($0.name).tag($0) } }
-                .pickerStyle(.radioGroup)
-                .arrowReachable(Entry.Kind.allCases, selection: $kind) { $0.name }
+            LabeledContent("Type") {
+                KeyPopUp("Type", selection: $kind, items: Entry.Kind.allCases.map { ($0, $0.name) }).fixedSize()
+            }
             DatePicker("When", selection: $date).datePickerStyle(.field)
             HStack {
                 Spacer()
@@ -172,7 +155,7 @@ struct DetailsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 460)
+        .frame(width: 480, height: 560)
         .navigationTitle("My Details")
     }
 }

@@ -28,6 +28,7 @@ private struct KeyReachable: ViewModifier {
                 action()
                 return .handled
             }
+            .followsFocus()
         }
     }
 }

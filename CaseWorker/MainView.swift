@@ -23,7 +23,10 @@ struct MainView: View {
             }
         }
         .frame(minWidth: 760, minHeight: 520)
-        .sheet(item: $store.panel) { panel in
+        .sheet(item: $store.panel, onDismiss: {
+            // A new case opens with the keyboard on its title.
+            if store.justCreated { store.justCreated = false; store.focusTitle = true }
+        }) { panel in
             Group {
                 switch panel {
                 case .newCase: NewCaseView()
@@ -72,13 +75,13 @@ struct CaseView: View {
     }
 
     var body: some View {
-        ScrollView {
+        FocusScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 Text(item.shownTitle).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 Text(item.isClosed ? "This case is closed." : item.nextStep.map { "Next: \($0)" } ?? "All steps are done.")
 
                 Heading("About")
-                field("Title", \.title)
+                titleField
                 field("Goal", \.goal)
                 field("Organization", \.organization)
                 field("Reference number", \.reference)
@@ -87,7 +90,7 @@ struct CaseView: View {
                 Heading("Steps")
                 ForEach(item.steps) { step in stepRow(step) }
                 HStack {
-                    TextField("New step", text: $newStep).accessibilityLabel("New step").onSubmit(addStep)
+                    TextField("New step", text: $newStep).accessibilityLabel("New step").onSubmit(addStep).followsFocus()
                     ActionButton("Add Step", action: addStep).disabled(newStep.isEmpty)
                 }
 
@@ -127,10 +130,19 @@ struct CaseView: View {
         }
     }
 
+    private var titleField: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Title").accessibilityHidden(true)
+            TextField("", text: text(\.title)).textFieldStyle(.roundedBorder).accessibilityLabel("Title")
+                .followsFocus()
+                .modifier(FocusForNewCase())
+        }
+    }
+
     private func field(_ label: String, _ path: WritableKeyPath<Case, String>) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label).accessibilityHidden(true)
-            TextField("", text: text(path)).textFieldStyle(.roundedBorder).accessibilityLabel(label)
+            TextField("", text: text(path)).textFieldStyle(.roundedBorder).accessibilityLabel(label).followsFocus()
         }
     }
 
@@ -143,6 +155,7 @@ struct CaseView: View {
             DatePicker("Deadline", selection: Binding(get: { date }, set: { store.setDeadline($0) }),
                        displayedComponents: .date)
                 .datePickerStyle(.field)
+                .followsFocus()
             Text((item.deadlineText() ?? "") + ". You are reminded a week before, a day before and on the day.")
         }
     }
@@ -155,7 +168,8 @@ struct CaseView: View {
         }
         return Toggle(step.text, isOn: Binding(get: { step.isDone }, set: { _ in toggle() }))
             .keyReachable(toggle)
-            .onKeyPress(.delete) { remove(); return .handled }
+            // The Delete key types U+007F, which `.delete` alone does not match.
+            .onKeyPress(keys: [.delete, .deleteForward, KeyEquivalent("\u{7F}")]) { _ in remove(); return .handled }
             .accessibilityAction(named: "Delete step", remove)
             .contextMenu { Button("Delete Step", action: remove) }
             .help("Press Delete to remove this step")
@@ -192,6 +206,18 @@ struct CaseView: View {
                 ActionButton("Remove") { store.remove(form); Announcer.say("Form removed") }
                     .accessibilityLabel("Remove \(form.name)")
             }
+        }
+    }
+}
+
+/// Moves the keyboard to the title when a new case opens.
+private struct FocusForNewCase: ViewModifier {
+    @EnvironmentObject private var store: CaseStore
+    @FocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content.focused($isFocused).onChange(of: store.focusTitle) { _, focus in
+            if focus { store.focusTitle = false; isFocused = true }
         }
     }
 }

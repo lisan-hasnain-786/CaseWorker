@@ -83,14 +83,11 @@ struct QuestionsView: View {
     }
 
     private func choices(_ question: Question, _ options: [Question.Option]) -> some View {
-        Picker(label(question), selection: $answer) {
-            ForEach(options, id: \.self) { Text($0.label).tag($0.value) }
-        }
-        .pickerStyle(.radioGroup)
-        .labelsHidden()
-        .arrowReachable(options.map(\.value), selection: $answer) { question.spoken($0) }
-        .focused($isFocused)
-        .accessibilityLabel(label(question))
+        // "No answer" shows while nothing is chosen, and takes an answer back.
+        KeyPopUp(label(question), selection: $answer,
+                 items: [("", "No answer")] + options.filter { !$0.value.isEmpty }.map { ($0.value, $0.label) },
+                 takesFocus: true)
+            .fixedSize()
     }
 
     private func load() {
