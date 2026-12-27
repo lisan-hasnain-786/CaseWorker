@@ -164,7 +164,8 @@ struct CaseView: View {
         }
         return Toggle(step.text, isOn: Binding(get: { step.isDone }, set: { _ in toggle() }))
             .keyReachable(toggle)
-            .onKeyPress(.delete) { remove(); return .handled }
+            // The Delete key types U+007F, which `.delete` alone does not match.
+            .onKeyPress(keys: [.delete, .deleteForward, KeyEquivalent("\u{7F}")]) { _ in remove(); return .handled }
             .accessibilityAction(named: "Delete step", remove)
             .contextMenu { Button("Delete Step", action: remove) }
             .help("Press Delete to remove this step")
