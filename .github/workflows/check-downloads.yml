@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [caseworker]
+        app: [caseworker, spellify]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -25,7 +25,7 @@ jobs:
           case "${{ matrix.app }}" in
             oralis) git clone -q --depth 1 -b reread-and-keyboard $base/Oralis src; cd src; brew install -q xcodegen; cp Secrets.xcconfig.example Secrets.xcconfig; xcodegen generate; xcodebuild build -project Oralis.xcodeproj -scheme Oralis -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto src/build/Build/Products/Release/Oralis.app app/Oralis.app;;
             vocomeagain) dmg VOComeAgain/releases/download/v1.2/VOComeAgain.dmg;;
-            caseworker*) git clone -q --depth 1 -b tab-to-every-control $base/CaseWorker src; cd src; xcodebuild build -project CaseWorker.xcodeproj -scheme CaseWorker -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "$(find src -name '*.app' -path '*Release*' | head -1)" app/CaseWorker.app;;
+            caseworker*) git clone -q --depth 1 -b tab-to-every-control $base/CaseWorker src; cd src; xcodebuild build -project CaseWorker.xcodeproj -scheme CaseWorker -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; xcodebuild test -project CaseWorker.xcodeproj -scheme CaseWorker -destination "platform=macOS" -derivedDataPath /tmp/dd 2>&1 | grep -E "error:|Executed|TEST "; git log -1 --format="TESTED %h"; cd ..; ditto "$(find src -name '*.app' -path '*Release*' | head -1)" app/CaseWorker.app;;
             copy) git clone -q --depth 1 -b tab-to-every-control $base/copy-plus-plus src; cd src; xcodebuild build -project CopyPlusPlus.xcodeproj -scheme "copy++" -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "src/build/Release/copy++.app" "app/copy++.app";;
             eazydesc) git clone -q --depth 1 -b arrow-key-reading $base/eazydesc src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/EazyDesc.app app/EazyDesc.app;;
             *) git clone -q --depth 1 -b take-the-keyboard $base/${{ matrix.app }} src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/*.app "app/$(basename src/mac/dist/*.app)";;
