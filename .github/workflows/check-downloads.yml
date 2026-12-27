@@ -1,35 +1,39 @@
-name: Check downloads
+name: VoiceOver check
+# Temporary test branch. Downloads or builds each app, turns VoiceOver on and writes down what it says.
 on:
   push:
     branches: [check-downloads]
 permissions:
   contents: read
+concurrency:
+  group: voiceover
+  cancel-in-progress: true
 jobs:
-  open:
-    runs-on: macos-latest
-    timeout-minutes: 15
+  voiceover:
+    name: ${{ matrix.app }}
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [oralis, oralis-nav, copy, copy-nav, vocomeagain, caseworker, eazydesc, spellify]
+    timeout-minutes: 30
     steps:
-      - name: Download each public file and open it
+      - uses: actions/checkout@v5
+      - name: Get the app
+        continue-on-error: true
         run: |
-          cd "$RUNNER_TEMP"
-          base=https://github.com/lisan-hasnain-786
-          while read -r file url; do
-            echo "=== $file"
-            curl -sSLf -o "$file" "$base/$url" || { echo "RESULT $file DOWNLOAD FAILED"; continue; }
-            rm -rf app; mkdir app
-            case "$file" in
-              *.dmg) hdiutil attach "$file" -nobrowse -readonly -mountpoint /tmp/m >/dev/null; ditto /tmp/m/*.app "app/$(basename /tmp/m/*.app)"; hdiutil detach /tmp/m >/dev/null;;
-              *) ditto -x -k "$file" app;;
-            esac
-            a="$(ls -d app/*.app)"; p="$a/Contents/Info.plist"
-            exe="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$p")"
-            v="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$p")"
-            codesign --verify --deep --strict "$a" && sig=ok || sig=BAD
-            open -n "$a"; sleep 12
-            pgrep -x "$exe" >/dev/null && up=opened || up="DID NOT OPEN"
-            pkill -x "$exe" || true
-            echo "RESULT $file version=$v signature=$sig archs=$(lipo -archs "$a/Contents/MacOS/$exe") $up"
-          done <<'LIST'
-          VOComeAgain.dmg VOComeAgain/releases/download/v1.2/VOComeAgain.dmg
-          Oralis.dmg Oralis/releases/download/v4.4/Oralis-4.4.dmg
-          LIST
+          base=https://github.com/lisan-hasnain-786; mkdir -p app
+          dmg() { curl -sSLf -o /tmp/a.dmg "$base/$1"; hdiutil attach /tmp/a.dmg -nobrowse -readonly -mountpoint /tmp/m >/dev/null; ditto /tmp/m/*.app "app/$(basename /tmp/m/*.app)"; }
+          case "${{ matrix.app }}" in
+            oralis*) dmg Oralis/releases/download/v4.4/Oralis-4.4.dmg;;
+            vocomeagain) dmg VOComeAgain/releases/download/v1.2/VOComeAgain.dmg;;
+            caseworker) dmg CaseWorker/releases/download/v1.1/CaseWorker.dmg;;
+            copy*) git clone -q --depth 1 $base/copy-plus-plus src; cd src; xcodebuild build -project CopyPlusPlus.xcodeproj -scheme "copy++" -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "src/build/Release/copy++.app" "app/copy++.app";;
+            *) git clone -q --depth 1 $base/${{ matrix.app }} src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/*.app "app/$(basename src/mac/dist/*.app)";;
+          esac; ls app
+      - name: Turn on VoiceOver
+        continue-on-error: true
+        run: bash voiceover/setup.sh
+      - name: Listen
+        continue-on-error: true
+        run: python3 voiceover/listen.py ${{ matrix.app }} "$(ls -d app/*.app)"
