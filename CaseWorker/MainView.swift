@@ -69,7 +69,6 @@ struct CaseView: View {
     let item: Case
     @State private var newStep = ""
     @State private var confirmDelete = false
-    @FocusState private var isTitleFocused: Bool
 
     private func text(_ path: WritableKeyPath<Case, String>) -> Binding<String> {
         Binding(get: { item[keyPath: path] }, set: { new in store.update(item.id) { $0[keyPath: path] = new } })
@@ -82,7 +81,7 @@ struct CaseView: View {
                 Text(item.isClosed ? "This case is closed." : item.nextStep.map { "Next: \($0)" } ?? "All steps are done.")
 
                 Heading("About")
-                field("Title", \.title, focus: $isTitleFocused)
+                titleField
                 field("Goal", \.goal)
                 field("Organization", \.organization)
                 field("Reference number", \.reference)
@@ -123,9 +122,6 @@ struct CaseView: View {
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .onChange(of: store.focusTitle) { _, focus in
-            if focus { store.focusTitle = false; isTitleFocused = true }
-        }
         .confirmationDialog("Delete “\(item.shownTitle)”?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { store.deleteCurrent() }
             Button("Cancel", role: .cancel) {}
@@ -134,11 +130,19 @@ struct CaseView: View {
         }
     }
 
-    private func field(_ label: String, _ path: WritableKeyPath<Case, String>, focus: FocusState<Bool>.Binding? = nil) -> some View {
+    private var titleField: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Title").accessibilityHidden(true)
+            TextField("", text: text(\.title)).textFieldStyle(.roundedBorder).accessibilityLabel("Title")
+                .followsFocus()
+                .modifier(FocusForNewCase())
+        }
+    }
+
+    private func field(_ label: String, _ path: WritableKeyPath<Case, String>) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label).accessibilityHidden(true)
-            let box = TextField("", text: text(path)).textFieldStyle(.roundedBorder).accessibilityLabel(label)
-            if let focus { box.focused(focus).followsFocus() } else { box.followsFocus() }
+            TextField("", text: text(path)).textFieldStyle(.roundedBorder).accessibilityLabel(label).followsFocus()
         }
     }
 
@@ -202,6 +206,18 @@ struct CaseView: View {
                 ActionButton("Remove") { store.remove(form); Announcer.say("Form removed") }
                     .accessibilityLabel("Remove \(form.name)")
             }
+        }
+    }
+}
+
+/// Moves the keyboard to the title when a new case opens.
+private struct FocusForNewCase: ViewModifier {
+    @EnvironmentObject private var store: CaseStore
+    @FocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content.focused($isFocused).onChange(of: store.focusTitle) { _, focus in
+            if focus { store.focusTitle = false; isFocused = true }
         }
     }
 }
