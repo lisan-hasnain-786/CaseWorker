@@ -1,7 +1,13 @@
 import AppKit
 import SwiftUI
 setvbuf(stdout, nil, _IONBF, 0)
-let mode = CommandLine.arguments[1]
+let full = CommandLine.arguments[1].hasSuffix("-fka")
+let mode = CommandLine.arguments[1].replacingOccurrences(of: "-fka", with: "")
+if full {
+    let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
+    let sel = #selector(getter: NSApplication.isFullKeyboardAccessEnabled)
+    class_replaceMethod(NSApplication.self, sel, imp_implementationWithBlock(yes), "c@:")
+}
 
 func moveFocus(_ view: NSView, _ event: NSEvent) -> Bool {
     guard event.keyCode == 48 else { return false }
