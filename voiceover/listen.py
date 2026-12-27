@@ -99,11 +99,8 @@ elif which=="vocomeagain":
 elif which.startswith("caseworker"):
     pass
     openapp(A,8)
-    step("Command-N", key("n","command"), 4); front(); step("title", key("Bus pass"), 1.5); tabs(3,"New case, Tab"); step("down arrow opens", key(DOWN), 2); step("down", key(DOWN), 2); step("Return chooses", key(RET), 2.5); tabs(3,"New case, Tab again"); step("Return creates", key(RET), 4); front(); [step("Shift-Tab from the title", key(TAB,"shift"), 2) for _ in range(3)]; [step("Tab back", key(TAB), 2) for _ in range(3)]
-    tabs(34,"Case, Tab"); 
-    step("Shift-Tab to a step", key(TAB,"shift"), 2)
-    for _ in range(26): step("Shift-Tab", key(TAB,"shift"), 1.4)
-    tabs(4,"to a step, Tab"); step("Delete the step", key(DEL), 3); step("next step", key(TAB), 2)
+    step("Command-N", key("n","command"), 4); front(); step("title", key("Bus pass"), 1.5); tabs(3,"New case, Tab"); step("down arrow opens", key(DOWN), 2); step("down", key(DOWN), 2); step("Return chooses", key(RET), 2.5); tabs(3,"New case, Tab again"); step("Return creates", key(RET), 4); front()
+    tabs(6,"to a step, Tab"); step("Delete the step", key(DEL), 3); front(); tabs(30,"Case, Tab"); 
     step("Command-L history", key("l","command"), 4); front(); tabs(11,"History panel, Tab"); step("escape", key(ESC), 3); front()
     step("Command-R read whole case", key("r","command"), 4); front(); step("down", key(DOWN), 2); tabs(4,"Page, Tab"); step("escape", key(ESC), 3); front()
     rights(12)
@@ -123,7 +120,7 @@ elif which=="spellify":
     openapp(A,6); step("escape anything at launch", key(ESC), 3); front()
     step("TextEdit", 'tell application "TextEdit" to activate', 3); front()
     step("shortcut", key("s","control command shift"), 8); front()
-    step("wait", "delay 3", 1); step("down", key(DOWN), 4); step("up", key(UP), 4); step("down", key(DOWN), 4); tabs(12,"Suggestions, Tab"); step("down in list", key(DOWN), 3); step("up in list", key(UP), 3); print("   ROWS", osa('tell application "System Events" to tell process "Spellify" to get value of static texts of UI elements of rows of table 1 of scroll area 2 of group 1 of window 1')); tabs(5,"on to Accept, Tab"); step("Return", key(RET), 4); front(); sh("osascript -e 'tell application \"TextEdit\" to get text of document 1'")
+    step("wait", "delay 3", 1); step("down", key(DOWN), 4); step("up", key(UP), 4); step("down", key(DOWN), 4); tabs(10,"Suggestions, Tab"); step("down in list", key(DOWN), 3); step("up in list", key(UP), 3); print("   ROWS", osa('tell application "System Events" to tell process "Spellify" to get value of static texts of UI elements of rows of table 1 of scroll area 2 of group 1 of window 1')); tabs(6,"on to Accept, Tab"); step("Return", key(RET), 4); front(); sh("osascript -e 'tell application \"TextEdit\" to get text of document 1'")
     step("escape", key(ESC), 3); front()
     step("word list", 'tell application "System Events" to tell process "Spellify"\nclick menu bar item 1 of menu bar 2\ndelay 0.5\nclick (first menu item of menu 1 of menu bar item 1 of menu bar 2 whose name contains "Word List")\nend tell', 4); front()
     step("type word", key("zorblat"), 1.5); step("Return adds", key(RET), 3); tabs(5,"Word list, Tab"); step("Command-W", key("w","command"), 3); front(); step("escape", key(ESC), 3); front()
