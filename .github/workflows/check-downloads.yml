@@ -28,7 +28,7 @@ jobs:
             caseworker*) git clone -q --depth 1 -b tab-to-every-control $base/CaseWorker src; cd src; xcodebuild build -project CaseWorker.xcodeproj -scheme CaseWorker -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "$(find src -name '*.app' -path '*Release*' | head -1)" app/CaseWorker.app;;
             copy) git clone -q --depth 1 -b tab-to-every-control $base/copy-plus-plus src; cd src; xcodebuild build -project CopyPlusPlus.xcodeproj -scheme "copy++" -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=NO | tail -2; cd ..; ditto "src/build/Release/copy++.app" "app/copy++.app";;
             eazydesc) git clone -q --depth 1 -b arrow-key-reading $base/eazydesc src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/EazyDesc.app app/EazyDesc.app;;
-            *) git clone -q --depth 1 $base/${{ matrix.app }} src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/*.app "app/$(basename src/mac/dist/*.app)";;
+            *) git clone -q --depth 1 -b take-the-keyboard $base/${{ matrix.app }} src; SIGN_IDENTITY=- ./src/mac/build.sh | tail -1; ditto src/mac/dist/*.app "app/$(basename src/mac/dist/*.app)";;
           esac; ls app
       - name: Turn on VoiceOver
         continue-on-error: true
